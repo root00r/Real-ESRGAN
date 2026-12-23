@@ -135,6 +135,9 @@ def main():
         print('Testing', idx, imgname)
 
         img = cv2.imread(path, cv2.IMREAD_UNCHANGED)
+        if img is None:  # sub-folders or files that are not images
+            print(f'Skip {path}: not a readable image')
+            continue
         if len(img.shape) == 3 and img.shape[2] == 4:
             img_mode = 'RGBA'
         else:
@@ -142,6 +145,8 @@ def main():
 
         try:
             if args.face_enhance:
+                if len(img.shape) == 2:  # GFPGAN pastes faces back onto a 3-channel image
+                    img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
                 _, _, output = face_enhancer.enhance(img, has_aligned=False, only_center_face=False, paste_back=True)
             else:
                 output, _ = upsampler.enhance(img, outscale=args.outscale)
